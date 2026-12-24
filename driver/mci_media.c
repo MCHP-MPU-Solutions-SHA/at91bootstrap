@@ -1811,8 +1811,9 @@ unsigned int sdcard_block_read_async(unsigned int start,
 
 	if ((flag == F_FLUSH) || (c_count >= SUPPORT_MAX_BLOCKS) || need_refresh) {
 		/* Flush read request queue */
-		for (i = 0; i < (c_count - 1); i += count) {
-			count = (c_count > SUPPORT_MAX_BLOCKS) ? SUPPORT_MAX_BLOCKS : c_count;
+		for (i = 0; i < c_count; i += count) {
+			count = ((c_count - i) > SUPPORT_MAX_BLOCKS) ?
+				SUPPORT_MAX_BLOCKS : (c_count - i);
 			if (sdcard_block_read(c_start + i, count, c_buf + i * bl_len) != count)
 				return 0;
 		}

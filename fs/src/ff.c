@@ -2472,6 +2472,13 @@ FRESULT f_read (
 #endif
 	}
 
+#if _USE_ASYNCREAD
+	/* Flush queued async reads: a file ending on a sector boundary never
+	 * takes the partial-sector path above, so its tail would stay unread. */
+	if (disk_read_async(fp->fs->drv, (unsigned char *)0, 0, 1, F_FLUSH) != RES_OK)
+		ABORT(fp->fs, FR_DISK_ERR);
+#endif
+
 	LEAVE_FF(fp->fs, FR_OK);
 }
 
